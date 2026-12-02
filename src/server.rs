@@ -140,6 +140,54 @@ impl ServerHandler for NobodyMcpServer {
                         "required": ["text"]
                     }))),
                 ),
+                Tool::new(
+                    "url2base64",
+                    "下載指定 URL 的內容並回傳 Base64 編碼字串",
+                    Arc::new(rmcp::model::object(json!({
+                        "type": "object",
+                        "properties": {
+                            "url": {
+                                "type": "string",
+                                "description": "要下載的 URL（http:// 或 https://）"
+                            }
+                        },
+                        "required": ["url"]
+                    }))),
+                ),
+                Tool::new(
+                    "browser",
+                    "持久化 headless browser 會話（CDP），支援多次 UI 操作（導航、點擊、輸入、JS 執行等）",
+                    Arc::new(rmcp::model::object(json!({
+                        "type": "object",
+                        "properties": {
+                            "action": {
+                                "type": "string",
+                                "enum": ["navigate", "evaluate", "click", "type", "query", "settle", "status", "close", "reset"],
+                                "description": "操作類型（預設 navigate）。reset 用於重建已壞掉的 session"
+                            },
+                            "url": {
+                                "type": "string",
+                                "description": "要導航的 URL（action=navigate 時必填）"
+                            },
+                            "selector": {
+                                "type": "string",
+                                "description": "CSS selector（action=click/type/query 時必填）"
+                            },
+                            "expression": {
+                                "type": "string",
+                                "description": "JS 表達式（action=evaluate 時必填）"
+                            },
+                            "text": {
+                                "type": "string",
+                                "description": "要輸入的文字（action=type 時使用）"
+                            },
+                            "settle_ms": {
+                                "type": "integer",
+                                "description": "等待毫秒數（action=settle 時使用，預設 2000）"
+                            }
+                        }
+                    }))),
+                ),
             ],
             ..Default::default()
         })
@@ -181,6 +229,16 @@ impl ServerHandler for NobodyMcpServer {
                 let input: tools::s2twp::S2TwpInput = serde_json::from_value(params)
                     .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
                 tools::s2twp::handle(&self.ctx, &input).await
+            }
+            "url2base64" => {
+                let input: tools::url2base64::Url2Base64Input = serde_json::from_value(params)
+                    .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
+                tools::url2base64::handle(&self.ctx, &input).await
+            }
+            "browser" => {
+                let input: tools::browser::BrowserInput = serde_json::from_value(params)
+                    .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
+                tools::browser::handle(&self.ctx, &input).await
             }
             other => {
                 return Err(ErrorData::invalid_params(

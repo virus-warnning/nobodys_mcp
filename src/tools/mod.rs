@@ -1,7 +1,9 @@
 pub mod cve;
 pub mod hello;
+pub mod browser;
 pub mod price;
 pub mod s2twp;
+pub mod url2base64;
 pub mod web_search;
 
 use rmcp::model::{CallToolResult, ContentBlock, TextContent};
