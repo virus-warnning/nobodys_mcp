@@ -11,6 +11,8 @@ MCP service for nobody.
 - 提供 `cve` tool：從 cve.org 取得最近的資安漏洞資訊
 - 提供 `price` tool：從電商平台蒐集產品價格
 - 提供 `s2twp` tool：將內文的簡體用詞改為台灣用詞
+- 提供 `url2base64` tool：下載指定 URL 的內容並回傳 Base64 編碼字串
+- 提供 `obscura` tool：使用 headless browser (obscura) 讀取 URL 並回傳頁面文字內容
 
 ## Non-Goals
 
@@ -31,6 +33,8 @@ flowchart LR
     E["Tool: cve"]
     F["Tool: price"]
     G["Tool: s2twp"]
+    H2["Tool: url2base64"]
+    O["Tool: obscura"]
     H[DuckDuckGo]
     I[cve.org]
     J[E-commerce Platform]
@@ -41,6 +45,8 @@ flowchart LR
     B --> E
     B --> F
     B --> G
+    B --> H2
+    B --> O
     D -->|HTTP| H
     E -->|HTTP| I
     F -->|HTTP| J
@@ -51,7 +57,7 @@ flowchart LR
 | Component | Responsibility |
 |-----------|---------------|
 | Server | MCP protocol handling, Streamable HTTP transport |
-| Tools | Individual capabilities exposed to the LLM (`hello`, `web_search`, `cve`, `price`, `s2twp`) |
+| Tools | Individual capabilities exposed to the LLM (`hello`, `web_search`, `cve`, `price`, `s2twp`, `url2base64`, `obscura`) |
 | External Clients | HTTP clients for DuckDuckGo, cve.org, e-commerce platforms |
 
 ## Tools
@@ -224,6 +230,76 @@ flowchart LR
   ```
 - **Errors:**
   - 輸入文字為空
+
+---
+
+### `url2base64`
+
+- **Description:** 下載指定 URL 的內容並回傳 Base64 編碼字串
+- **Input Schema:**
+  ```json
+  {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "要下載的 URL（http:// 或 https://）"
+      }
+    },
+    "required": ["url"]
+  }
+  ```
+- **Output:**
+  ```json
+  {
+    "content": [{
+      "type": "text",
+      "text": "<base64-encoded-content>"
+    }]
+  }
+  ```
+- **Errors:**
+  - URL 為空或格式不正確（非 http/https）
+  - 網路連線失敗
+  - 伺服器回傳非 2xx 狀態碼
+
+---
+
+### `obscura`
+
+- **Description:** 使用 headless browser (obscura) 讀取 URL 並回傳頁面文字內容
+- **Input Schema:**
+ ```json
+ {
+   "type": "object",
+   "properties": {
+     "url": {
+       "type": "string",
+       "description": "要讀取的 URL（http:// 或 https://）"
+     },
+     "selector": {
+       "type": "string",
+       "description": "CSS selector，指定要擷取的元素（選填，預設回傳整個頁面文字）"
+     }
+   },
+   "required": ["url"]
+ }
+ ```
+- **Output:**
+ ```json
+ {
+   "content": [{
+     "type": "text",
+     "text": "頁面文字內容..."
+   }]
+ }
+ ```
+- **Errors:**
+ - URL 為空或格式不正確（非 http/https）
+ - 瀏覽器初始化失敗
+ - 頁面載入失敗
+ - selector 找不到對應元素
+ - 頁面內容為空
 
 ## Transport & Configuration
 
