@@ -304,7 +304,7 @@ flowchart LR
 ## Transport & Configuration
 
 - **Transport:** Streamable HTTP
-- **Default endpoint:** `POST http://localhost:55851/mcp`
+- **Default endpoint:** `POST http://localhost:55852/mcp`
 
 ### Server Config (`config.json`)
 
@@ -313,7 +313,7 @@ flowchart LR
   "server_name": "nobodys_mcp",
   "version": "0.1.0",
   "host": "0.0.0.0",
-  "port": 55851,
+  "port": 55852,
   "endpoint": "/mcp"
 }
 ```
@@ -324,7 +324,7 @@ flowchart LR
 {
   "mcpServers": {
     "nobodys_mcp": {
-      "url": "http://<host>:55851/mcp"
+      "url": "http://<host>:55852/mcp"
     }
   }
 }
