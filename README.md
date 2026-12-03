@@ -25,7 +25,7 @@
   "mcpServers": {
     "Nobody's MCP": {
       "type": "streamable",
-      "url": "http://localhost:55851/mcp",
+      "url": "http://localhost:55852/mcp",
       "anythingllm": {
         "autoStart": true
       }
@@ -43,7 +43,7 @@
   "mcpServers": {
     "Nobody's MCP": {
       "type": "streamable-http",
-      "url": "http://localhost:55851/mcp",
+      "url": "http://localhost:55852/mcp",
       "headers": {
         "X-API-Key": "your-secure-api-key"
       },
@@ -66,7 +66,7 @@ cargo build --release
 ./target/release/nobodys_mcp
 ```
 
-Server listens on `http://0.0.0.0:55851/mcp` by default.
+Server listens on `http://0.0.0.0:55852/mcp` by default.
 
 To customize, edit [`config.json`](config.json):
 
@@ -75,7 +75,7 @@ To customize, edit [`config.json`](config.json):
   "server_name": "nobodys_mcp",
   "version": "0.1.0",
   "host": "0.0.0.0",
-  "port": 55851,
+  "port": 55852,
   "endpoint": "/mcp"
 }
 ```
