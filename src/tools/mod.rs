@@ -1,10 +1,5 @@
-pub mod cve;
-pub mod hello;
-pub mod browser;
-pub mod price;
 pub mod s2twp;
-pub mod url2base64;
-pub mod web_search;
+pub mod ddg;
 
 use rmcp::model::{CallToolResult, ContentBlock, TextContent};
 
@@ -12,16 +7,12 @@ use rmcp::model::{CallToolResult, ContentBlock, TextContent};
 #[derive(Clone)]
 pub struct ToolContext {
     pub http: reqwest::Client,
-    pub server_name: String,
-    pub version: String,
 }
 
 impl ToolContext {
-    pub fn new(server_name: String, version: String) -> Self {
+    pub fn new() -> Self {
         Self {
             http: reqwest::Client::new(),
-            server_name,
-            version,
         }
     }
 }

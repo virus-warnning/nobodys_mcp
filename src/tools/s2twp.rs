@@ -1,8 +1,8 @@
 use super::ToolContext;
 use crate::tools::{error_result, text_result};
-use opencc::OpenCC;
 use rmcp::model::CallToolResult;
 use serde::Deserialize;
+use zhhz::{Config, Converter};
 
 #[derive(Deserialize)]
 pub struct S2TwpInput {
@@ -11,8 +11,8 @@ pub struct S2TwpInput {
 
 /// Create an OpenCC converter configured for S2TWP
 /// (Simplified → Traditional, Taiwan variant with phrase rules).
-fn s2twp_converter() -> OpenCC {
-    OpenCC::new("s2twp.json")
+fn s2twp_converter() -> Converter {
+    Converter::new(Config::S2twp)
 }
 
 pub async fn handle(_ctx: &ToolContext, input: &S2TwpInput) -> CallToolResult {
@@ -38,7 +38,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_s2twp_basic() {
-        let ctx = ToolContext::new("nobodys_mcp".into(), "0.1.0".into());
+        let ctx = ToolContext::new();
         let input = S2TwpInput {
             text: "电脑".to_string(),
         };
@@ -52,8 +52,23 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn test_s2twp_basic() {
+        let ctx = ToolContext::new();
+        let input = S2TwpInput {
+            text: "口膠".to_string(),
+        };
+        let result = handle(&ctx, &input).await;
+        assert!(!result.is_error.unwrap());
+        let text = match &result.content[0] {
+            rmcp::model::ContentBlock::Text(t) => &t.text,
+            _ => panic!("expected text content"),
+        };
+        assert_eq!(text, "口香糖");
+    }
+
+    #[tokio::test]
     async fn test_s2twp_empty() {
-        let ctx = ToolContext::new("nobodys_mcp".into(), "0.1.0".into());
+        let ctx = ToolContext::new();
         let input = S2TwpInput {
             text: "   ".to_string(),
         };
