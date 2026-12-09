@@ -8,6 +8,8 @@ pub struct Config {
     pub host: String,
     pub port: u16,
     pub endpoint: String,
+    #[serde(default)]
+    pub allowed_hosts: Vec<String>,
 }
 
 impl Config {
@@ -35,6 +37,7 @@ impl Default for Config {
             host: "0.0.0.0".to_string(),
             port: 55851,
             endpoint: "/mcp".to_string(),
+            allowed_hosts: Vec::new(),
         }
     }
 }

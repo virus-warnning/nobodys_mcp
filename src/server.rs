@@ -17,10 +17,7 @@ pub struct NobodyMcpServer {
 
 impl NobodyMcpServer {
     pub fn new(config: Config) -> Self {
-        let ctx = ToolContext::new(
-            config.server_name.clone(),
-            config.version.clone(),
-        );
+        let ctx = ToolContext::new();
         Self { config, ctx }
     }
 }
@@ -52,15 +49,7 @@ impl ServerHandler for NobodyMcpServer {
         Ok(ListToolsResult {
             tools: vec![
                 Tool::new(
-                    "hello",
-                    "回傳 service 名稱、用途與版本資訊",
-                    Arc::new(rmcp::model::object(json!({
-                        "type": "object",
-                        "properties": {}
-                    }))),
-                ),
-                Tool::new(
-                    "web_search",
+                    "ddg",
                     "透過 DuckDuckGo 搜尋網頁並回傳結果",
                     Arc::new(rmcp::model::object(json!({
                         "type": "object",
@@ -79,54 +68,6 @@ impl ServerHandler for NobodyMcpServer {
                     }))),
                 ),
                 Tool::new(
-                    "cve",
-                    "根據產品清單從 cve.org 查詢相關的資安漏洞",
-                    Arc::new(rmcp::model::object(json!({
-                        "type": "object",
-                        "properties": {
-                            "products": {
-                                "type": "array",
-                                "items": { "type": "string" },
-                                "description": "產品名稱清單，例: [\"nginx\", \"openssl\"]"
-                            },
-                            "start_date": {
-                                "type": "string",
-                                "format": "date",
-                                "description": "起始日期 (YYYY-MM-DD)"
-                            },
-                            "end_date": {
-                                "type": "string",
-                                "format": "date",
-                                "description": "結束日期 (YYYY-MM-DD)"
-                            },
-                            "limit": {
-                                "type": "integer",
-                                "description": "每個產品回傳筆數上限",
-                                "default": 10
-                            }
-                        },
-                        "required": ["products"]
-                    }))),
-                ),
-                Tool::new(
-                    "price",
-                    "根據產品型號從電商平台查詢價格",
-                    Arc::new(rmcp::model::object(json!({
-                        "type": "object",
-                        "properties": {
-                            "model": {
-                                "type": "string",
-                                "description": "產品型號，例: \"RTX 4090\""
-                            },
-                            "max_price": {
-                                "type": "number",
-                                "description": "價格上限（含）"
-                            }
-                        },
-                        "required": ["model"]
-                    }))),
-                ),
-                Tool::new(
                     "s2twp",
                     "將內文的簡體中文用詞轉換為台灣繁體中文用詞",
                     Arc::new(rmcp::model::object(json!({
@@ -138,54 +79,6 @@ impl ServerHandler for NobodyMcpServer {
                             }
                         },
                         "required": ["text"]
-                    }))),
-                ),
-                Tool::new(
-                    "url2base64",
-                    "下載指定 URL 的內容並回傳 Base64 編碼字串",
-                    Arc::new(rmcp::model::object(json!({
-                        "type": "object",
-                        "properties": {
-                            "url": {
-                                "type": "string",
-                                "description": "要下載的 URL（http:// 或 https://）"
-                            }
-                        },
-                        "required": ["url"]
-                    }))),
-                ),
-                Tool::new(
-                    "browser",
-                    "持久化 headless browser 會話（CDP），支援多次 UI 操作（導航、點擊、輸入、JS 執行等）",
-                    Arc::new(rmcp::model::object(json!({
-                        "type": "object",
-                        "properties": {
-                            "action": {
-                                "type": "string",
-                                "enum": ["navigate", "evaluate", "click", "type", "query", "settle", "status", "close", "reset"],
-                                "description": "操作類型（預設 navigate）。reset 用於重建已壞掉的 session"
-                            },
-                            "url": {
-                                "type": "string",
-                                "description": "要導航的 URL（action=navigate 時必填）"
-                            },
-                            "selector": {
-                                "type": "string",
-                                "description": "CSS selector（action=click/type/query 時必填）"
-                            },
-                            "expression": {
-                                "type": "string",
-                                "description": "JS 表達式（action=evaluate 時必填）"
-                            },
-                            "text": {
-                                "type": "string",
-                                "description": "要輸入的文字（action=type 時使用）"
-                            },
-                            "settle_ms": {
-                                "type": "integer",
-                                "description": "等待毫秒數（action=settle 時使用，預設 2000）"
-                            }
-                        }
                     }))),
                 ),
             ],
@@ -208,37 +101,15 @@ impl ServerHandler for NobodyMcpServer {
         info!("Tool call: {} with params: {}", request.name, params);
 
         let result = match request.name.as_ref() {
-            "hello" => tools::hello::handle(&self.ctx).await,
-            "web_search" => {
-                let input: tools::web_search::WebSearchInput =
-                    serde_json::from_value(params)
-                        .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
-                tools::web_search::handle(&self.ctx, &input).await
-            }
-            "cve" => {
-                let input: tools::cve::CveInput = serde_json::from_value(params)
+            "ddg" => {
+                let input: tools::ddg::DdgInput = serde_json::from_value(params)
                     .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
-                tools::cve::handle(&self.ctx, &input).await
-            }
-            "price" => {
-                let input: tools::price::PriceInput = serde_json::from_value(params)
-                    .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
-                tools::price::handle(&self.ctx, &input).await
+                tools::ddg::handle(&self.ctx, &input).await
             }
             "s2twp" => {
                 let input: tools::s2twp::S2TwpInput = serde_json::from_value(params)
                     .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
                 tools::s2twp::handle(&self.ctx, &input).await
-            }
-            "url2base64" => {
-                let input: tools::url2base64::Url2Base64Input = serde_json::from_value(params)
-                    .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
-                tools::url2base64::handle(&self.ctx, &input).await
-            }
-            "browser" => {
-                let input: tools::browser::BrowserInput = serde_json::from_value(params)
-                    .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
-                tools::browser::handle(&self.ctx, &input).await
             }
             other => {
                 return Err(ErrorData::invalid_params(

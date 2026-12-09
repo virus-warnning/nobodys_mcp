@@ -6,13 +6,8 @@
 
 | 工具 | 用途 |
 |------|-------------|
-| `web_search` | 透過 DuckDuckGo 搜尋網頁並回傳結果 |
-| `cve` | 根據產品清單從 cve.org 查詢相關的資安漏洞 |
-| `price` | 根據產品型號從電商平台查詢價格 |
+| `ddg` | 透過 DuckDuckGo 搜尋網頁並回傳結果 |
 | `s2twp` | 將內文的簡體中文用詞轉換為台灣繁體中文用詞, 讓 AI 回答看起來舒服一點 |
-| `url2base64` | 下載檔案, 並且轉換成 base64 |
-| `obscura` | 用 obscura 去逛網頁獲取有效資料 |
-| `hello` | 回傳 service 名稱、用途與版本資訊 |
 
 ## 怎麼用
 
@@ -44,10 +39,7 @@
     "Nobody's MCP": {
       "type": "streamable-http",
       "url": "http://localhost:55852/mcp",
-      "headers": {
-        "X-API-Key": "your-secure-api-key"
-      },
-      "alwaysAllow": ["hello", "web_search", "cve", "price", "s2twp"],
+      "alwaysAllow": ["ddg", "s2twp"],
       "disabled": false
     }
   }
@@ -58,6 +50,19 @@
 
 ```bash
 cargo build --release
+```
+
+**Optional:** Install [`mold`](https://github.com/rui314/mold) for 5-10x faster linking.
+
+```bash
+# Ubuntu/Debian
+sudo apt install mold
+
+# Arch
+sudo pacman -S mold
+
+# Verify
+which mold && mold --version
 ```
 
 ## Run

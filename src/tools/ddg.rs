@@ -5,7 +5,7 @@ use scraper::{Html, Selector};
 const DDG_URL: &str = "https://html.duckduckgo.com/html/";
 
 #[derive(serde::Deserialize)]
-pub struct WebSearchInput {
+pub struct DdgInput {
     pub query: String,
     #[serde(default = "default_max_results")]
     pub max_results: usize,
@@ -15,7 +15,7 @@ fn default_max_results() -> usize {
     5
 }
 
-pub async fn handle(ctx: &ToolContext, input: &WebSearchInput) -> CallToolResult {
+pub async fn handle(ctx: &ToolContext, input: &DdgInput) -> CallToolResult {
     let url = format!("{DDG_URL}?q={}", urlencoding::encode(&input.query));
 
     let body = match ctx.http.get(&url).send().await {
